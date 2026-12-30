@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Estimate</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #20232c;
+      background: #f5f6fa;
+      font-synthesis: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+    }
+
+    main {
+      width: min(100%, 680px);
+      padding: clamp(24px, 6vw, 44px);
+      border: 1px solid #e6e8ef;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 18px 55px rgb(34 42 71 / 8%);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #635bdb;
+      font-size: 0.75rem;
+      font-weight: 750;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 5vw, 2.45rem);
+      letter-spacing: -0.045em;
+    }
+
+    .intro {
+      margin: 12px 0 28px;
+      color: #666b79;
+      line-height: 1.6;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 9px;
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 190px;
+      resize: vertical;
+      padding: 15px 16px;
+      border: 1px solid #dfe2eb;
+      border-radius: 12px;
+      outline: none;
+      color: #20232c;
+      background: #fcfcfe;
+      font: inherit;
+      line-height: 1.55;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    textarea:focus {
+      border-color: #756ce5;
+      box-shadow: 0 0 0 4px rgb(117 108 229 / 14%);
+    }
+
+    textarea::placeholder {
+      color: #9a9eaa;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid #ececf4;
+      border-radius: 12px;
+      background: #fafaff;
+    }
+
+    .stat-label {
+      display: block;
+      margin-bottom: 7px;
+      color: #727685;
+      font-size: 0.78rem;
+    }
+
+    .stat-value {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: clamp(1.15rem, 4vw, 1.5rem);
+      font-weight: 720;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .estimate {
+      border-color: #e2dfff;
+      background: #f5f3ff;
+    }
+
+    .estimate .stat-value {
+      color: #5147c6;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .note {
+      margin: 0;
+      color: #777b89;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .error {
+      min-height: 1.2em;
+      margin: 12px 0 0;
+      color: #b42318;
+      font-size: 0.85rem;
+    }
+
+    button {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      border: 1px solid #e1e3eb;
+      border-radius: 9px;
+      color: #464a57;
+      background: #fff;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: #bcb7ef;
+      color: #5147c6;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgb(117 108 229 / 35%);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 480px) {
+      .results {
+        grid-template-columns: 1fr;
+      }
+
+      .stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .stat-label {
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Universal Token Estimator</p>
+    <h1>Token estimate</h1>
+    <p class="intro">Paste or type text below to get a quick, model-agnostic estimate calculated by Python.</p>
+
+    <label for="text-input">Your text</label>
+    <textarea id="text-input" placeholder="Start typing or paste your prompt here..." spellcheck="false"></textarea>
+
+    <section class="results" aria-label="Text statistics" aria-live="polite">
+      <div class="stat">
+        <span class="stat-label">Characters</span>
+        <output class="stat-value" id="characters">0</output>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Words</span>
+        <output class="stat-value" id="words">0</output>
+      </div>
+      <div class="stat estimate">
+        <span class="stat-label">Estimated tokens</span>
+        <output class="stat-value" id="tokens">0</output>
+      </div>
+    </section>
+
+    <div class="footer">
+      <p class="note">Rough estimate: about 1 token per 4 characters. Exact counts vary by model and tokenizer.</p>
+      <button id="clear-button" type="button">Clear</button>
+    </div>
+    <p class="error" id="error-message" role="alert"></p>
+  </main>
+
+  <script>
+    const textInput = document.querySelector("#text-input");
+    const charactersOutput = document.querySelector("#characters");
+    const wordsOutput = document.querySelector("#words");
+    const tokensOutput = document.querySelector("#tokens");
+    const clearButton = document.querySelector("#clear-button");
+    const errorMessage = document.querySelector("#error-message");
+    let latestRequest = 0;
+
+    async function updateCounts() {
+      const requestNumber = ++latestRequest;
+      errorMessage.textContent = "";
+
+      try {
+        const response = await fetch("/api/count", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: textInput.value }),
+        });
+        const result = await response.json();
+
+        if (requestNumber !== latestRequest) {
+          return;
+        }
+        if (!response.ok) {
+          throw new Error(result.error || "The server could not count this text.");
+        }
+
+        charactersOutput.value = result.characters;
+        wordsOutput.value = result.words;
+        tokensOutput.value = result.tokens;
+      } catch (error) {
+        if (requestNumber === latestRequest) {
+          errorMessage.textContent = `Could not get a count from Python: ${error.message}`;
+        }
+      }
+    }
+
+    textInput.addEventListener("input", updateCounts);
+    clearButton.addEventListener("click", () => {
+      textInput.value = "";
+      updateCounts();
+      textInput.focus();
+    });
+  </script>
+</body>
+</html>
